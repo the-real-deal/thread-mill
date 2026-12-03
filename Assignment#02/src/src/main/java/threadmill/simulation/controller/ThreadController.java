@@ -125,6 +125,7 @@ public class ThreadController extends Thread implements SimulationController {
                 view.get().render(this.simulaton.getBodies(), this.vt, this.iter);
             }
         }
+        this.simulaton.shutdown();
     }
 
     private void updateSimulationValues() {
