@@ -131,9 +131,6 @@ public class SimulationView implements View {
 			}
 		};
 
-		public void updateScale(double k) {
-			panel.updateScale(k);
-		}
 	}
 
 	public static class VisualiserPanel extends JPanel implements KeyListener {
@@ -210,6 +207,7 @@ public class SimulationView implements View {
 			} else if (e.getKeyCode() == 40) { /* KEY DOWN */
 				scale *= 0.9;
 			}
+			repaint();
 		}
 
 		@Override
