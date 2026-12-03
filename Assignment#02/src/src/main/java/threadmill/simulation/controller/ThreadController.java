@@ -5,8 +5,8 @@ import java.util.Optional;
 import java.util.concurrent.Semaphore;
 
 import threadmill.simulation.model.Body;
-import threadmill.simulation.model.MultiThreadedSimulation;
 import threadmill.simulation.model.Simulation;
+import threadmill.simulation.model.executorframework.ExecutorFrameworkSimulation;
 import threadmill.simulation.view.View;
 
 public class ThreadController extends Thread implements SimulationController {
@@ -36,7 +36,7 @@ public class ThreadController extends Thread implements SimulationController {
         this.dt = 0.01;
         this.vt = 0;
         this.iter = 0;
-        this.simulaton = new MultiThreadedSimulation();
+        this.simulaton = new ExecutorFrameworkSimulation();
         this.simulaton.initRandom(nBodies);
         this.maxIter = iterations;
     }
@@ -54,7 +54,7 @@ public class ThreadController extends Thread implements SimulationController {
         this.dt = 0.01;
         this.vt = 0;
         this.iter = 0;
-        this.simulaton = new MultiThreadedSimulation();
+        this.simulaton = new ExecutorFrameworkSimulation();
         this.simulaton.init(bodies);
         this.maxIter = iterations;
     }
@@ -62,12 +62,13 @@ public class ThreadController extends Thread implements SimulationController {
     @Override
     public void setView(View v) {
         this.view = Optional.of(v);
+        v.render(this.simulaton.getBodies(), this.vt, this.iter);
     }
 
     @Override
     public void init() {
-        this.start();
         this.state.setState(SimulationState.RUNNING);
+        this.start();
     }
 
     @Override
@@ -119,13 +120,7 @@ public class ThreadController extends Thread implements SimulationController {
                     }
                 }
             }
-            // [TODO] update so cmd and gui both handle correctly
-            // long now = System.nanoTime();
-            // if (now - lastFrame >= 16_000_000L) {
-            // // view.render(this.bodies, this.vt, this.currentIter);
-            // lastFrame = now;
-            // }
-            /* display current stage */
+
             if (view.isPresent()) {
                 view.get().render(this.simulaton.getBodies(), this.vt, this.iter);
             }
