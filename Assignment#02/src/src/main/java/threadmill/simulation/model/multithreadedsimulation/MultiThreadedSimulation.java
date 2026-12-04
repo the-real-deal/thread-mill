@@ -52,7 +52,7 @@ public class MultiThreadedSimulation implements Simulation {
         this.workers = new ArrayList<>(numWorkers);
 
         for (int i = 0; i < numWorkers; i++) {
-            int start = (( i * n) / numWorkers);
+            int start = ((i * n) / numWorkers);
             int end = (((i + 1) * n) / numWorkers);
             BodyWorker worker = new BodyWorker(this, bodies, start, end, barrier);
             worker.setDaemon(true);

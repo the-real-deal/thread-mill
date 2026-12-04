@@ -62,6 +62,9 @@ public class ThreadController extends Thread implements SimulationController {
     @Override
     public void setView(View v) {
         this.view = Optional.of(v);
+        if (view.isPresent()) {
+            view.get().render(this.simulaton.getBodies(), this.vt, this.iter);
+        }
     }
 
     @Override
