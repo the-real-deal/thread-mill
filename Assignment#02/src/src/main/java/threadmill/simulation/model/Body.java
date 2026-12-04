@@ -7,7 +7,7 @@ import threadmill.simulation.model.geometry.V2d;
 
 public class Body {
 
-    private static final double G_CONST_SCALED = 0.001;
+    public static final double G_CONST_SCALED = 0.001;
 
     private final P2d pos;
     private final V2d vel;

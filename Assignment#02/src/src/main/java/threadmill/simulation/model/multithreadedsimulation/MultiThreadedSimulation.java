@@ -89,6 +89,29 @@ public class MultiThreadedSimulation implements Simulation {
         return totalForce;
     }
 
+    // V2d computeTotalGForceOnBody(Body b) {
+    // final double xi = b.getPos().getX();
+    // final double yi = b.getPos().getY();
+    // double fx = 0, fy = 0;
+
+    // for (int j = 0; j < bodies.size(); j++) {
+    // Body other = bodies.get(j);
+    // if (other == b) {
+    // continue;
+    // }
+    // P2d p = other.getPos();
+    // double dx = p.getX() - xi;
+    // double dy = p.getY() - yi;
+    // double d2 = dx * dx + dy * dy;
+    // if (d2 > 0) {
+    // double k = Body.G_CONST_SCALED * other.getMass() / (d2 * Math.sqrt(d2));
+    // fx += dx * k;
+    // fy += dy * k;
+    // }
+    // }
+    // return new V2d(fx, fy);
+    // }
+
     @Override
     public List<Body> getBodies() {
         return this.bodies;
