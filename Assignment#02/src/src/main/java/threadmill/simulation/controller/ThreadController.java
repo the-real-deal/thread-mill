@@ -7,6 +7,7 @@ import java.util.concurrent.Semaphore;
 import threadmill.simulation.model.Body;
 import threadmill.simulation.model.Simulation;
 import threadmill.simulation.model.executorframework.ExecutorFrameworkSimulation;
+import threadmill.simulation.model.multithreadedsimulation.MultiThreadedSimulation;
 import threadmill.simulation.view.View;
 
 public class ThreadController extends Thread implements SimulationController {
@@ -54,7 +55,7 @@ public class ThreadController extends Thread implements SimulationController {
         this.dt = 0.01;
         this.vt = 0;
         this.iter = 0;
-        this.simulaton = new ExecutorFrameworkSimulation();
+        this.simulaton = new MultiThreadedSimulation();
         this.simulaton.init(bodies);
         this.maxIter = iterations;
     }

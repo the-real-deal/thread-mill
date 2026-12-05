@@ -32,7 +32,5 @@ public interface Simulation {
     /**
      * Shuts down the threads of simulation
      */
-    default void shutdown() {
-        // default implementation does nothing
-    }
+    void shutdown();
 }

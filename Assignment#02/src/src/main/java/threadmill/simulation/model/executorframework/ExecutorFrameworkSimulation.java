@@ -3,6 +3,7 @@ package threadmill.simulation.model.executorframework;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -18,6 +19,7 @@ import threadmill.simulation.model.geometry.V2d;
 public class ExecutorFrameworkSimulation implements Simulation {
     private final ExecutorService exec;
     private List<Body> bodies;
+    final List<Callable<Void>> tasks = new ArrayList<>();
 
     public ExecutorFrameworkSimulation() {
         this.exec = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors() + 1);
@@ -46,38 +48,47 @@ public class ExecutorFrameworkSimulation implements Simulation {
     @Override
     public void computeStep(double dt) {
         /* update bodies velocity */
-        for (int i = 0; i < bodies.size(); i++) {
-            Body b = bodies.get(i);
+        try {
+            for (int i = 0; i < bodies.size(); i++) {
+                Body b = bodies.get(i);
 
-            /* compute total force on bodies */
-            // V2d totalForce = updateVelocity(b);
-
-            exec.execute(() -> {
-                V2d totalForce = new V2d(0, 0);
-                for (int j = 0; j < bodies.size(); j++) {
-                    Body otherBody = bodies.get(j);
-                    if (!b.equals(otherBody)) {
-                        try {
-                            V2d forceByOtherBody = b.computeGForceBy(otherBody);
-                            totalForce.sum(forceByOtherBody);
-                        } catch (InfiniteForceException ex) {
+                /* compute total force on bodies */
+                tasks.add(() -> {
+                    V2d totalForce = new V2d(0, 0);
+                    for (int j = 0; j < bodies.size(); j++) {
+                        Body otherBody = bodies.get(j);
+                        if (!b.equals(otherBody)) {
+                            try {
+                                V2d forceByOtherBody = b.computeGForceBy(otherBody);
+                                totalForce.sum(forceByOtherBody);
+                            } catch (InfiniteForceException ex) {
+                            }
                         }
                     }
-                }
-
-                b.updateVelocity(new V2d(totalForce).scalarMul(1.0 / b.getMass()), dt);
-            });
-        }
-
-        /* compute bodies new pos */
-        for (Body b : bodies) {
-            b.updatePos(dt);
+                    b.updateVelocity(new V2d(totalForce).scalarMul(1.0 / b.getMass()), dt);
+                    return null;
+                });
+            }
+            exec.invokeAll(this.tasks);
+            tasks.clear();
+            /* compute bodies new pos */
+            for (Body b : this.bodies) {
+                b.updatePos(dt);
+            }
+        } catch (InterruptedException ex) {
+            System.getLogger(ExecutorFrameworkSimulation.class.getName()).log(System.Logger.Level.ERROR, (String) null,
+                    ex);
         }
     }
 
     @Override
     public List<Body> getBodies() {
         return this.bodies;
+    }
+
+    @Override
+    public void shutdown() {
+        exec.shutdown();
     }
 
 }

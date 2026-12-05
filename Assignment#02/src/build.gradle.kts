@@ -34,7 +34,7 @@ java {
 
 application {
     // Define the main class for the application.
-    mainClass = "threadmill.simulation.SimulationCLIMain"
+    mainClass = "threadmill.simulation.SimulationGUIMain"
     applicationDefaultJvmArgs = listOf("-Dsun.java2d.opengl=True")
 }
 
