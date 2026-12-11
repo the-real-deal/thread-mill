@@ -1,10 +1,10 @@
 package threadmill.simulation;
 
-import threadmill.simulation.model.NBodySimulation;
+import threadmill.simulation.controller.ThreadController;
 
 /**
  * 
- * N-Body simulation - simple sequential version
+ * N-Body simulation - multithreaded version, without GUI
  * 
  * @author aricci
  */
@@ -12,23 +12,26 @@ public class SimulationCLIMain {
 
 	public static void main(String[] args) {
 
-		NBodySimulation sim = new NBodySimulation();
+		int nBodies = 5000;
+		int nSteps = 100;
 
-		// sim.init(TestBodySets.bodySet_two_bodies());
-		// sim.init(TestBodySets.bodySet_three_bodies());
-		sim.initRandom(5000);
+		ThreadController control = new ThreadController(nBodies, nSteps);
 
-		int nSteps = 50000;
-		long startTime = System.currentTimeMillis();
+		log("Starting simulation with " + nBodies + " bodies - " + nSteps + " steps...");
+		long startTime = System.nanoTime();
 
-		log("Starting simulation with " + sim.getNumBodies() + " bodies - " + nSteps + " steps...");
+		control.init();
+		try {
+			control.join();
+		} catch (InterruptedException ex) {
+			System.getLogger(SimulationCLIMain.class.getName()).log(
+					System.Logger.Level.ERROR,
+					"Error while simulating bodies",
+					ex);
+		}
 
-		sim.execute(nSteps);
-
-		long endTime = System.currentTimeMillis();
-
-		log("Simulation completed in " + (endTime - startTime) / 1000 + " seconds.");
-
+		double seconds = (System.nanoTime() - startTime) / 1e9;
+		log(String.format("Simulation completed in %.3f seconds.", seconds));
 	}
 
 	private static void log(String msg) {
